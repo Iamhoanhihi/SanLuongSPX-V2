@@ -1,4 +1,4 @@
-﻿package com.hoan.sanluongdon;
+package com.hoan.sanluongdon;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;

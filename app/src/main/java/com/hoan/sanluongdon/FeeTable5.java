@@ -1,4 +1,4 @@
-﻿package com.hoan.sanluongdon;
+package com.hoan.sanluongdon;
 
 public class FeeTable5 {
 
