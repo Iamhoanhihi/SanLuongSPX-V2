@@ -3,17 +3,17 @@ package com.hoan.sanluongdon;
 public class FeeTable5 {
 
     public static final String[] WEIGHT_LABELS = {
-            "> 0 - 2 kg",
-            "> 2 - 4 kg",
-            "> 4 - 6 kg",
-            "> 6 - 8 kg",
-            "> 8 - 10 kg",
-            "> 10 - 12 kg",
-            "> 12 - 15 kg",
-            "> 15 kg"
+            ">0 - 2 kg",
+            ">2 - 4 kg",
+            ">4 - 6 kg",
+            ">6 - 8 kg",
+            ">8 - 10 kg",
+            ">10 - 12 kg",
+            ">12 - 15 kg",
+            ">15 kg"
     };
 
-    private static final int[][] TABLE_5 = {
+    public static final int[][] TABLE_5 = {
             {1, 15, 25, 60, 60, 60, 70, 90, 110, 120},
             {15, 30, 50, 110, 120, 120, 150, 180, 220, 240},
             {30, 60, 75, 170, 170, 180, 220, 270, 330, 350},
@@ -122,7 +122,7 @@ public class FeeTable5 {
         CalculationResult res = new CalculationResult();
         if (orderCount <= 0 || weightColIndex < 0 || weightColIndex > 7) {
             res.feeVnd = 0;
-            res.tierRange = "0";
+            res.tierRange = "-";
             res.ordersToNextTier = 1;
             res.nextTierGainVnd = TABLE_5[0][weightColIndex + 2] * 1000L;
             res.progressPercent = 0;
