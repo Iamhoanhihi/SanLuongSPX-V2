@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Chữ S -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,42 H25 C22.5,42 21,43.5 21,45.5 V51.5 C21,53.5 22.5,55 25,55 H33 V59 H21 V64 H34 C36.5,64 38,62.5 38,60.5 V54.5 C38,52.5 36.5,51 34,51 H26 V47 H37 Z" />
+
+    <!-- Chữ P -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M43,42 H56 C58.5,42 60,43.5 60,46 V52 C60,54.5 58.5,56 56,56 H48 V64 H43 Z M48,47 V51 H55 V47 Z" />
+
+    <!-- Chữ X -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64,42 H70 L74.5,49 L79,42 H85 L78,53 L85.5,64 H79.5 L74.5,56.5 L69.5,64 H63.5 L71,53 Z" />
+
+    <!-- Mũi tên tốc độ phía dưới -->
+    <path
+        android:fillColor="#FFD8CC"
+        android:pathData="M24,69 H76 L72,66 L76,66 L83,70.5 L76,75 L72,75 L76,72 H24 Z" />
+</vector>
