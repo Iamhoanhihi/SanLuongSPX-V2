@@ -115,15 +115,17 @@ public class FeeTable5 {
         public String tierRange;
         public int ordersToNextTier;
         public long nextTierGainVnd;
+        public int progressPercent;
     }
 
     public static CalculationResult calculateByWeight(int orderCount, int weightColIndex) {
         CalculationResult res = new CalculationResult();
         if (orderCount <= 0 || weightColIndex < 0 || weightColIndex > 7) {
             res.feeVnd = 0;
-            res.tierRange = "Chưa đạt mốc (0)";
+            res.tierRange = "0";
             res.ordersToNextTier = 1;
             res.nextTierGainVnd = TABLE_5[0][weightColIndex + 2] * 1000L;
+            res.progressPercent = 0;
             return res;
         }
 
@@ -137,9 +139,12 @@ public class FeeTable5 {
                     res.tierRange = ">= 12.000";
                     res.ordersToNextTier = 0;
                     res.nextTierGainVnd = 0;
+                    res.progressPercent = 100;
                 } else {
-                    res.tierRange = min + " - " + (max - 1);
+                    res.tierRange = min + " - " + max;
                     res.ordersToNextTier = max - orderCount;
+                    int span = Math.max(1, max - min);
+                    res.progressPercent = Math.min(100, Math.max(5, ((orderCount - min) * 100) / span));
                     if (i + 1 < TABLE_5.length) {
                         long nextThousand = TABLE_5[i + 1][weightColIndex + 2];
                         res.nextTierGainVnd = (nextThousand - currentThousand) * 1000L;

@@ -2,6 +2,7 @@ package com.hoan.sanluongdon;
 
 import android.app.DatePickerDialog;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
@@ -11,6 +12,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,22 +37,20 @@ public class MainActivity extends AppCompatActivity {
     private static final String PREFS_NAME = "SPX_DAILY_HISTORY_V2";
     private static final String KEY_DATA_JSON = "DAILY_RECORDS_JSON";
 
-    private Button btnSelectMonth, btnTabSummary, btnTabDaily;
+    private TextView btnSelectMonth, btnTabSummary, btnTabDaily;
     private ScrollView layoutSummary;
     private LinearLayout layoutDailyInput;
 
-    // Summary Views
     private TextView tvMonthTotalOrders, tvMonthTotalMoney;
     private LinearLayout containerMonthBreakdown, containerDailyHistory;
 
-    // Daily Input Views
-    private Button btnPickDate, btnClearDaily, btnSaveDaily;
-    private TextView tvDailySubtotal;
+    private TextView btnPickDate, tvDailySubtotal;
+    private Button btnClearDaily, btnSaveDaily;
     private EditText[] etDailyCounts = new EditText[8];
 
     private DecimalFormat moneyFormat;
-    private String selectedMonthKey; // Định dạng "yyyy-MM", VD: "2026-11"
-    private String selectedDateKey;  // Định dạng "yyyy-MM-dd", VD: "2026-11-30"
+    private String selectedMonthKey;
+    private String selectedDateKey;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -163,23 +163,23 @@ public class MainActivity extends AppCompatActivity {
         if (showSummary) {
             layoutSummary.setVisibility(View.VISIBLE);
             layoutDailyInput.setVisibility(View.GONE);
-            btnTabSummary.setBackgroundColor(Color.WHITE);
+            btnTabSummary.setBackgroundResource(R.drawable.bg_pill_white);
             btnTabSummary.setTextColor(Color.parseColor("#EE4D2D"));
-            btnTabDaily.setBackgroundColor(Color.parseColor("#D73211"));
+            btnTabDaily.setBackground(null);
             btnTabDaily.setTextColor(Color.WHITE);
         } else {
             layoutSummary.setVisibility(View.GONE);
             layoutDailyInput.setVisibility(View.VISIBLE);
-            btnTabDaily.setBackgroundColor(Color.WHITE);
+            btnTabDaily.setBackgroundResource(R.drawable.bg_pill_white);
             btnTabDaily.setTextColor(Color.parseColor("#EE4D2D"));
-            btnTabSummary.setBackgroundColor(Color.parseColor("#D73211"));
+            btnTabSummary.setBackground(null);
             btnTabSummary.setTextColor(Color.WHITE);
         }
     }
 
     private void updateMonthButtonText() {
         String[] parts = selectedMonthKey.split("-");
-        btnSelectMonth.setText("Tháng " + parts[1] + "/" + parts[0] + " ▼");
+        btnSelectMonth.setText("Tháng " + parts[1] + "/" + parts[0] + " ▾");
     }
 
     private void showMonthPickerDialog() {
@@ -290,7 +290,6 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        // 1. Tính tổng đơn & tổng phí Bảng 5 theo lũy tiến tháng
         int totalMonthOrders = 0;
         long totalMonthMoney = 0;
         containerMonthBreakdown.removeAllViews();
@@ -303,11 +302,11 @@ public class MainActivity extends AppCompatActivity {
 
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
-            card.setBackgroundColor(Color.WHITE);
-            card.setPadding(28, 22, 28, 22);
+            card.setBackgroundResource(R.drawable.bg_card);
+            card.setPadding(36, 28, 36, 28);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(0, 0, 0, 12);
+            lp.setMargins(0, 0, 0, 20);
             card.setLayoutParams(lp);
 
             LinearLayout topRow = new LinearLayout(this);
@@ -315,32 +314,44 @@ public class MainActivity extends AppCompatActivity {
 
             TextView tvLeft = new TextView(this);
             tvLeft.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            tvLeft.setText(FeeTable5.WEIGHT_LABELS[i] + "  (" + moneyFormat.format(count) + " đơn)");
-            tvLeft.setTextColor(Color.parseColor("#1A237E"));
+            tvLeft.setText(FeeTable5.WEIGHT_LABELS[i] + "  •  " + moneyFormat.format(count) + " đơn");
+            tvLeft.setTextColor(Color.parseColor("#1E293B"));
             tvLeft.setTextSize(15f);
             tvLeft.setTypeface(null, android.graphics.Typeface.BOLD);
 
             TextView tvRight = new TextView(this);
             tvRight.setText(moneyFormat.format(res.feeVnd) + " đ");
-            tvRight.setTextColor(Color.parseColor("#2E7D32"));
-            tvRight.setTextSize(15f);
+            tvRight.setTextColor(Color.parseColor("#16A34A"));
+            tvRight.setTextSize(16f);
             tvRight.setTypeface(null, android.graphics.Typeface.BOLD);
 
             topRow.addView(tvLeft);
             topRow.addView(tvRight);
 
+            // Thanh tiến trình lên bậc tiếp theo
+            ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+            LinearLayout.LayoutParams pbLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, 14);
+            pbLp.setMargins(0, 16, 0, 14);
+            pb.setLayoutParams(pbLp);
+            pb.setMax(100);
+            pb.setProgress(res.progressPercent);
+            pb.setProgressTintList(ColorStateList.valueOf(count > 0 ? Color.parseColor("#EE4D2D") : Color.parseColor("#CBD5E1")));
+            pb.setProgressBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#F1F5F9")));
+
             TextView tvSub = new TextView(this);
             tvSub.setTextSize(12f);
-            tvSub.setTextColor(Color.parseColor("#666666"));
+            tvSub.setTextColor(Color.parseColor("#64748B"));
             if (count == 0) {
-                tvSub.setText("Chưa có đơn | Mốc 1-14: +" + moneyFormat.format(res.nextTierGainVnd) + "đ");
+                tvSub.setText("Chưa có đơn • Mốc 1 - 15: +" + moneyFormat.format(res.nextTierGainVnd) + "đ");
             } else if (res.ordersToNextTier > 0) {
-                tvSub.setText("Đang ở mốc " + res.tierRange + " | Thiếu " + res.ordersToNextTier + " đơn để nhận thêm +" + moneyFormat.format(res.nextTierGainVnd) + "đ");
+                tvSub.setText("Mốc " + res.tierRange + " • Thiếu " + res.ordersToNextTier + " đơn để tăng +" + moneyFormat.format(res.nextTierGainVnd) + "đ");
             } else {
-                tvSub.setText("Đang ở mốc " + res.tierRange + " (Mức tối đa)");
+                tvSub.setText("Mốc " + res.tierRange + " (Đạt mức tối đa)");
             }
 
             card.addView(topRow);
+            card.addView(pb);
             card.addView(tvSub);
             containerMonthBreakdown.addView(card);
         }
@@ -348,15 +359,15 @@ public class MainActivity extends AppCompatActivity {
         tvMonthTotalOrders.setText(moneyFormat.format(totalMonthOrders) + " đơn");
         tvMonthTotalMoney.setText(moneyFormat.format(totalMonthMoney) + " đ");
 
-        // 2. Hiển thị danh sách từng ngày trong tháng (sắp xếp ngày mới nhất lên đầu)
         Collections.sort(datesInMonth, Collections.reverseOrder());
         containerDailyHistory.removeAllViews();
 
         if (datesInMonth.isEmpty()) {
             TextView tvEmpty = new TextView(this);
-            tvEmpty.setText("Chưa có dữ liệu ngày nào trong tháng này.\nBấm sang tab 'NHẬP THEO NGÀY' để thêm sản lượng.");
-            tvEmpty.setTextColor(Color.parseColor("#777777"));
-            tvEmpty.setPadding(20, 30, 20, 30);
+            tvEmpty.setText("Chưa có nhật ký ngày nào trong tháng này.\nBấm sang tab 'Nhập theo ngày' để bắt đầu ghi sổ.");
+            tvEmpty.setTextColor(Color.parseColor("#64748B"));
+            tvEmpty.setBackgroundResource(R.drawable.bg_card);
+            tvEmpty.setPadding(36, 40, 36, 40);
             containerDailyHistory.addView(tvEmpty);
         } else {
             for (String dKey : datesInMonth) {
@@ -368,7 +379,7 @@ public class MainActivity extends AppCompatActivity {
                         int c = arr.optInt(i, 0);
                         daySum += c;
                         if (c > 0) {
-                            if (detailSb.length() > 0) detailSb.append(" | ");
+                            if (detailSb.length() > 0) detailSb.append("  •  ");
                             detailSb.append(FeeTable5.WEIGHT_LABELS[i].replace("> ", "")).append(": ").append(c);
                         }
                     }
@@ -376,11 +387,11 @@ public class MainActivity extends AppCompatActivity {
 
                 LinearLayout dayCard = new LinearLayout(this);
                 dayCard.setOrientation(LinearLayout.VERTICAL);
-                dayCard.setBackgroundColor(Color.WHITE);
-                dayCard.setPadding(28, 22, 28, 22);
+                dayCard.setBackgroundResource(R.drawable.bg_card);
+                dayCard.setPadding(36, 26, 36, 26);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                lp.setMargins(0, 0, 0, 12);
+                lp.setMargins(0, 0, 0, 18);
                 dayCard.setLayoutParams(lp);
 
                 LinearLayout row1 = new LinearLayout(this);
@@ -389,14 +400,14 @@ public class MainActivity extends AppCompatActivity {
                 TextView tvDate = new TextView(this);
                 tvDate.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
                 tvDate.setText("Ngày " + formatDisplayDate(dKey));
-                tvDate.setTextColor(Color.parseColor("#222222"));
+                tvDate.setTextColor(Color.parseColor("#1E293B"));
                 tvDate.setTextSize(15f);
                 tvDate.setTypeface(null, android.graphics.Typeface.BOLD);
 
                 TextView tvCount = new TextView(this);
                 tvCount.setText(moneyFormat.format(daySum) + " đơn  ✎");
                 tvCount.setTextColor(Color.parseColor("#EE4D2D"));
-                tvCount.setTextSize(15f);
+                tvCount.setTextSize(14f);
                 tvCount.setTypeface(null, android.graphics.Typeface.BOLD);
 
                 row1.addView(tvDate);
@@ -404,21 +415,19 @@ public class MainActivity extends AppCompatActivity {
 
                 TextView tvDetail = new TextView(this);
                 tvDetail.setText(detailSb.toString());
-                tvDetail.setTextColor(Color.parseColor("#555555"));
+                tvDetail.setTextColor(Color.parseColor("#64748B"));
                 tvDetail.setTextSize(12f);
-                tvDetail.setPadding(0, 6, 0, 0);
+                tvDetail.setPadding(0, 10, 0, 0);
 
                 dayCard.addView(row1);
                 dayCard.addView(tvDetail);
 
-                // Bấm vào để mở sửa ngày đó
                 dayCard.setOnClickListener(v -> {
                     selectedDateKey = dKey;
                     loadDateToInput(dKey);
                     switchTab(false);
                 });
 
-                // Nhấn giữ để xóa ngày đó
                 dayCard.setOnLongClickListener(v -> {
                     new AlertDialog.Builder(this)
                             .setTitle("Xóa ngày " + formatDisplayDate(dKey))
